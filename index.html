@@ -362,4 +362,49 @@
 <span class="text-[10px] font-medium">Profile</span>
 </div>
 </nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabaseUrl = 'https://cujxybicbezdrrvbkrdn.supabase.co';
+  const supabaseKey = 'sb_publishable_zT1AUBA1BIes0Zlm3-mjxA_3lD9yx6T';
+  const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+  async function oppdaterKalender() {
+    // Endrer tekst fra "October 2023" til "April 2026"
+    const tittel = document.querySelector('span.font-bold.text-sm.flex');
+    if (tittel) tittel.innerText = 'April 2026';
+
+    const { data: bookings } = await supabase.from('bookings').select('*');
+    
+    // Finner alle div-er som inneholder tall (dagene)
+    const alleDager = document.querySelectorAll('div');
+    alleDager.forEach(dag => {
+      bookings?.forEach(b => {
+        const dato = new Date(b.start_date);
+        if (dag.innerText === dato.getDate().toString() && dag.innerText.length <= 2) {
+          dag.style.backgroundColor = '#FFDADA'; // Rosa farge fra design
+          dag.style.color = '#FF4D4D';
+          dag.innerHTML = `<strong>${dag.innerText}</strong><br><span style="font-size:8px">BOOKET</span>`;
+        }
+      });
+    });
+  }
+
+  // Funksjon for Google-innlogging
+  async function loggInnMedGoogle() {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+  }
+
+  window.onload = () => {
+    oppdaterKalender();
+    // Kobler Complete Booking-knappen til funksjonen
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.innerText.includes('Complete Booking')) {
+        btn.onclick = (e) => { e.preventDefault(); /* legg til booking-logikk her */ };
+      }
+    });
+  };
+</script>
 </body></html>
